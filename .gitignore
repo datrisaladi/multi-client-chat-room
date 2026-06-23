@@ -1,0 +1,9 @@
+# Database file
+chat_history.db
+*.db
+
+# VS Code settings
+.vscode/
+
+# Python compiled cache
+__pycache__/
