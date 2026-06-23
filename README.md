@@ -1,43 +1,53 @@
-# Smart Entry Chat Application
+# Multi-Client Chat Room
 
-A real-time, multi-client terminal chat room built using Python's raw `socket` and `threading` modules. It features persistent storage powered by a local SQLite database and an interactive **Smart Conversation Entry** system.
-
-## 🚀 Key Features
-
-* **Real-Time Messaging:** Fully multithreaded architecture allowing concurrent communication between multiple clients.
-* **Smart Conversation Entry:** When joining, users aren't flooded with logs. Instead, they choose how they want to enter:
-  * **`[1] Read Full History`:** Loads and prints the complete chat history in chronological order.
-  * **`[2] Catch Up Summary`:** Displays a concise stats report, including:
-    * Total missed messages count.
-    * Conversation active time span.
-    * Most active participants.
-    * **Conversation Note:** A rule-based classifier that dynamically summarizes the tone/topic of the chat (greetings, jokes/laughter, technical debate, Q&A) based on the database content.
-    * **Last Message Context:** The exact last message sent so you know where you left off.
-  * **`[3] Join Live Only`:** Starts fresh with a join timestamp greeting.
-* **Persistent SQLite Logging:** Messages are automatically recorded locally with timestamps.
-* **Non-Blocking Handshake:** Spawns client threads immediately so slow connections or typing during handshake doesn't block other users from connecting.
-* **Self-Cleaning Broadcaster:** Automatically cleans up dead/disconnected socket descriptors without crashing active chat sessions.
+A real-time, multithreaded terminal chat program built in Python. This project allows multiple users to connect to a central server and chat concurrently in a shared room.
 
 ---
 
-## 🛠️ Tech Stack & Requirements
+## 🛠️ Technologies & Concepts Used
 
-* **Language:** Python 3.x
-* **Core Modules:** `socket`, `threading`, `sqlite3`, `time`, `datetime` (all built-in, no external dependencies required).
+To build this chat room, we used Python's built-in standard libraries without requiring any external dependencies:
+
+* **TCP Sockets (`socket` module):** 
+  * Establishes reliable, persistent TCP connections (`AF_INET`, `SOCK_STREAM`) between the server and multiple clients.
+* **Multithreading (`threading` module):**
+  * **On the Server:** Every incoming client connection is automatically handed off to a dedicated background thread so they can all communicate simultaneously without blocking each other.
+  * **On the Client:** Split into a background receiver thread and a sender thread. This allows you to receive incoming chat messages instantly while you are typing.
+* **SQLite Database (`sqlite3` module):**
+  * Persistently saves every message, sender nickname, and timestamp to a local `chat_history.db` database.
+* **Network Handshaking:**
+  * Implemented an async protocol handshake during client connection to register nicknames asynchronously without blocking the main server accept loop.
+
+---
+
+## 🚀 Key Features
+
+* **Real-Time Broadcasting:** Messages sent by any user are immediately broadcast to all other active chat room members.
+* **Persistent History Logging:** All messages are stamped with the server time and saved locally.
+* **Smart Conversation Entry:** When new users join, they are presented with a selection menu to decide how they want to catch up:
+  * **`[1] Read Full History`:** Prints the complete chronological chat log from the database.
+  * **`[2] Catch Up Summary`:** Displays a smart statistical note of missed items:
+    * Total missed messages count.
+    * Conversation active time span.
+    * Most active participants.
+    * **Conversation Note:** A rule-based keyword classifier that dynamically analyzes previous chat content and summarizes the tone of the chat in a single sentence (e.g. greeting each other, coding/running commands, jokes/laughter).
+    * **Last Message Context:** The last message sent in the chat so you know where you left off.
+  * **`[3] Join Live Only`:** Starts chatting immediately from the current time.
+* **Graceful Exit Traps:** The client captures KeyboardInterrupts (`Ctrl + C`) and automatically closes active socket descriptors to clean up background processes.
 
 ---
 
 ## 💻 How to Run
 
 ### 1. Start the Server
-First, run the central routing server:
+Run the central chat server from your terminal:
 ```bash
 python server.py
 ```
 
 ### 2. Connect Clients
-Open one or more new terminal sessions and run the client script:
+Open one or more separate terminal windows and run the client script:
 ```bash
 python client.py
 ```
-Enter your desired username and pick an entry option to start chatting!
+Choose a username, select your entry mode, and start chatting!
